@@ -35,6 +35,8 @@ export interface RowSpec {
   idKeys: string[];
   titleKeys: string[];
   subtitleKeys?: string[];
+  /** Image/logo fields, preferred in this order. The first non-empty wins. */
+  imageKeys?: string[];
   /** Fields already represented by the title/subtitle, so they are not repeated. */
   excludeKeys?: string[];
 }
@@ -125,9 +127,11 @@ export function buildRow(
     ...spec.idKeys,
     ...spec.titleKeys,
     ...(spec.subtitleKeys ?? []),
+    ...(spec.imageKeys ?? []),
     ...(spec.excludeKeys ?? []),
   ]);
   const id = firstPrinted(raw, [...spec.idKeys, 'id']);
+  const image = spec.imageKeys ? firstPrinted(raw, spec.imageKeys) : '';
   let title = firstPrinted(raw, spec.titleKeys);
   let subtitle = spec.subtitleKeys
     ? firstPrinted(raw, spec.subtitleKeys)
@@ -159,6 +163,7 @@ export function buildRow(
     id,
     title,
     subtitle: subtitle || undefined,
+    image: image || undefined,
     raw,
     valueKeys,
     get details() {
@@ -347,6 +352,7 @@ const PROPERTY_SPEC: RowSpec = {
   idKeys: ['property_id', 'prop_id', 'p_id', 'id'],
   titleKeys: ['pName', 'p_name', 'name', 'property_name'],
   subtitleKeys: ['Pcity', 'p_city', 'city_name'],
+  imageKeys: ['pimage_url', 'pimage'],
   excludeKeys: ['categories'],
 };
 
@@ -402,6 +408,7 @@ const JOB_SPEC: RowSpec = {
   idKeys: ['job_id', 'j_id', 'id'],
   titleKeys: ['j_jobTitle', 'job_title', 'title'],
   subtitleKeys: ['j_brandName', 'brand_name', 'company'],
+  imageKeys: ['j_image_name_url', 'j_image_name'],
   excludeKeys: ['categories'],
 };
 
@@ -434,6 +441,7 @@ const EVENT_SPEC: RowSpec = {
   idKeys: ['e_id', 'event_id', 'id'],
   titleKeys: ['e_name', 'title', 'event_title', 'name'],
   subtitleKeys: ['e_address', 'venue', 'event_venue'],
+  imageKeys: ['e_image_url', 'e_image'],
   excludeKeys: ['categories'],
 };
 
@@ -589,6 +597,22 @@ export async function fetchCompanyEdit(id: string): Promise<{
     }
     values[key] = String(value);
   }
+
+  // The company row and its primary contact are separate objects in the detail
+  // response. Merge the contact's scalar fields so the form's `con_*` inputs
+  // are pre-filled.
+  const contact =
+    data?.contact && typeof data.contact === 'object'
+      ? (data.contact as Record<string, unknown>)
+      : null;
+  if (contact) {
+    for (const [key, value] of Object.entries(contact)) {
+      if (value === null || value === undefined || typeof value === 'object') {
+        continue;
+      }
+      values[key] = String(value);
+    }
+  }
   values.co_name =
     pickString(company, ['co_name', 'company_name', 'name']) ||
     values.co_name ||
@@ -668,6 +692,7 @@ const DOWNLOAD_SPEC: RowSpec = {
   idKeys: ['d_id', 'download_id', 'id'],
   titleKeys: ['d_name', 'title', 'name', 'file_name'],
   subtitleKeys: ['d_description', 'description'],
+  imageKeys: ['d_img_url', 'd_img'],
   excludeKeys: ['categories'],
 };
 
@@ -679,6 +704,7 @@ const FRANCHISE_SPEC: RowSpec = {
   idKeys: ['f_id', 'franchise_id', 'id'],
   titleKeys: ['f_brandName', 'name', 'title', 'franchise_name'],
   subtitleKeys: ['f_brand_location', 'city_name', 'category_name'],
+  imageKeys: ['f_brandLogo_url', 'f_brandLogo'],
   excludeKeys: ['categories'],
 };
 
@@ -690,6 +716,7 @@ const ADVERT_SPEC: RowSpec = {
   idKeys: ['a_id', 'ads_id', 'ad_id', 'advert_id', 'id'],
   titleKeys: ['a_name', 'title', 'name', 'ad_title'],
   subtitleKeys: ['a_description', 'company_name', 'category_name'],
+  imageKeys: ['a_img_url', 'a_img'],
   excludeKeys: ['categories'],
 };
 
@@ -710,8 +737,8 @@ export async function fetchSubscribers(force = false): Promise<ModuleRow[]> {
 
 const SHOW_SPEC: RowSpec = {
   idKeys: ['show_id', 's_id', 'id'],
-  titleKeys: ['title', 'name', 'show_name', 'brand_name'],
-  subtitleKeys: ['venue', 'city_name'],
+  titleKeys: ['e_firstname', 'emp_name', 'show_name', 'name'],
+  subtitleKeys: ['show_city', 'city_name', 'show_comment'],
 };
 
 /** `GET /shows?city=<name>&status=<0|1>` — the city is a query, not a path. */
@@ -746,6 +773,7 @@ const CATEGORY_SPEC: RowSpec = {
   idKeys: ['c_id', 'category_id', 'id'],
   titleKeys: ['c_name', 'name'],
   subtitleKeys: ['c_slug', 'slug'],
+  imageKeys: ['c_image_url', 'c_image'],
   excludeKeys: ['categories'],
 };
 
@@ -766,6 +794,7 @@ const TESTIMONIAL_SPEC: RowSpec = {
   idKeys: ['t_id', 'testimonial_id', 'id'],
   titleKeys: ['t_name', 'name'],
   subtitleKeys: ['t_position', 'position', 't_type'],
+  imageKeys: ['t_img_url', 't_img'],
   excludeKeys: ['categories'],
 };
 
@@ -786,6 +815,7 @@ const STORY_SPEC: RowSpec = {
   idKeys: ['story_id', 'id'],
   titleKeys: ['story_name', 'name'],
   subtitleKeys: ['story_brand', 'story_city'],
+  imageKeys: ['story_image_url', 'story_image'],
   excludeKeys: ['categories'],
 };
 
@@ -806,6 +836,7 @@ const ARTICLE_SPEC: RowSpec = {
   idKeys: ['id', 'article_id'],
   titleKeys: ['title'],
   subtitleKeys: ['slug', 'date2'],
+  imageKeys: ['image_url', 'image'],
   excludeKeys: ['categories'],
 };
 
@@ -826,6 +857,7 @@ const NEWS_SPEC: RowSpec = {
   idKeys: ['id', 'news_id'],
   titleKeys: ['title'],
   subtitleKeys: ['slug', 'date2'],
+  imageKeys: ['image_url', 'image'],
   excludeKeys: ['categories'],
 };
 
@@ -846,6 +878,7 @@ const BLOG_SPEC: RowSpec = {
   idKeys: ['id', 'blog_id'],
   titleKeys: ['title'],
   subtitleKeys: ['slug', 'date2'],
+  imageKeys: ['image_url', 'image'],
   excludeKeys: ['categories'],
 };
 
@@ -865,6 +898,7 @@ export const deleteBlog = (id: string) =>
 const PARTNER_SPEC: RowSpec = {
   idKeys: ['partner_id', 'id'],
   titleKeys: ['partner_name', 'name'],
+  imageKeys: ['partner_logo_url', 'partner_logo'],
   excludeKeys: ['categories'],
 };
 

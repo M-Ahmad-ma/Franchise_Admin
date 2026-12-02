@@ -890,7 +890,7 @@ export const MODULE_CONFIGS: Record<ModuleRoute, ModuleConfig> = {
     presentation: {
       summary: [
         { label: 'Receipt', keys: ['receipt_number', 'id'] },
-        { label: 'Date', keys: ['payment_date'] },
+        { label: 'Date', keys: ['created_at', 'cheque_date', 'payment_date'] },
         { label: 'Amount', keys: ['amount'] },
       ],
       searchKeys: ['received_from', 'bill_to', 'receipt_number'],

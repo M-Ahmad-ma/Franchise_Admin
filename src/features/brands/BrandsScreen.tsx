@@ -55,6 +55,8 @@ interface BrandRecord {
   phone: string;
   address: string;
   description: string;
+  contactPerson: string;
+  designation: string;
   categoryId: string;
   cityId: string;
   raw: Record<string, unknown>;
@@ -110,6 +112,7 @@ function normalizeBrand(row: ModuleRow): BrandRecord {
       'phone',
       'contact',
       'brand_phone',
+      'brand_mobile',
       'co_phone',
       'con_mobilenumber',
     ]),
@@ -117,10 +120,17 @@ function normalizeBrand(row: ModuleRow): BrandRecord {
     description: pickString(raw, [
       'description',
       'brand_description',
+      'brand_desc',
       'desc',
       'detail',
       'comment',
     ]),
+    contactPerson: pickString(raw, [
+      'brand_contactperson',
+      'contact_person',
+      'con_p_name',
+    ]),
+    designation: pickString(raw, ['brand_designation', 'designation']),
     categoryId,
     cityId,
     raw,
@@ -367,9 +377,9 @@ export function BrandsScreen() {
                       {brand.name}
                     </Text>
                     <Text className="font-lato text-xs text-neutral-600 mt-0.5">
-                      {[brand.category, brand.city]
+                      {[brand.contactPerson, brand.phone, brand.email]
                         .filter(Boolean)
-                        .join(' · ') || 'No category or city'}
+                        .join(' · ') || 'No contact details'}
                     </Text>
                   </View>
                   {brand.status ? (
@@ -501,13 +511,13 @@ export function BrandsScreen() {
                 <DetailSection title="Brand">
                   <DetailRow
                     icon={<Tag size={15} color="#5279AC" />}
-                    label="Category"
-                    value={selected.category || '—'}
+                    label="Contact person"
+                    value={selected.contactPerson || '—'}
                   />
                   <DetailRow
                     icon={<MapPin size={15} color="#5279AC" />}
-                    label="City"
-                    value={selected.city || '—'}
+                    label="Designation"
+                    value={selected.designation || '—'}
                   />
                   <DetailRow
                     icon={<Building2 size={15} color="#5279AC" />}

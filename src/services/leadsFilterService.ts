@@ -165,8 +165,10 @@ function normalizeLead(row: Record<string, unknown>): LeadFilterRow {
     meetingType: pickString(row, ['meeting_type']),
     meetingStatus: pickString(row, ['meeting_status']),
     pipeline,
-    pipelineColor: '',
-    pipelineLabel: pipeline,
+    // The admin list already carries the joined name/colour; the dropdown join
+    // in `withPipelineNames` can still override these when it resolves.
+    pipelineColor: pickString(row, ['pipeline_color']),
+    pipelineLabel: pickString(row, ['pipeline_name']) || pipeline,
     dealDone: pickString(row, ['deal_done', 'deals_done']),
     date: pickString(row, ['e_date_iso', 'e_date', 'date']),
     comment: pickString(row, [

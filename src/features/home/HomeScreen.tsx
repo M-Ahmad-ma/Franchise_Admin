@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -23,6 +22,7 @@ import { useAuth } from '../../navigation/AuthContext';
 import { P } from '../../services/permissions';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { Card, cardShadow } from '../../shared/components/Card';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import {
   fetchDashboard,
   fetchDashboardCached,
@@ -251,9 +251,9 @@ export function HomeScreen() {
         },
       ]
       : []),
-    { label: 'Requests', value: stats?.requests ?? 0, dot: 'bg-primary-700' },
+    { label: 'Leads', value: stats?.requests ?? 0, dot: 'bg-primary-700' },
     {
-      label: 'meetings',
+      label: 'Meetings',
       value: stats?.meetings ?? 0,
       dot: 'bg-tertiary-600',
     },
@@ -288,7 +288,25 @@ export function HomeScreen() {
             <View
               className="w-11 h-11 rounded-full items-center justify-center overflow-hidden"
               style={s.avatar}>
-              <Image source={{ uri: user?.imageUrl ?? `${IMAGE_BASE}/${user?.image}` }} style={{ width: "100%", height: "100%" }} />
+              <SkeletonImage
+                uri={user?.imageUrl ?? `${IMAGE_BASE}/${user?.image ?? ''}`}
+                style={{ width: '100%', height: '100%' }}
+                fallback={
+                  <Text
+                    className="font-lato-black text-white"
+                    style={{
+                      width: 44,
+                      height: 44,
+                      lineHeight: 44,
+                      textAlign: 'center',
+                      textAlignVertical: 'center',
+                      includeFontPadding: false,
+                    }}>
+                    {user?.name?.charAt(0).toUpperCase() ?? 'A'}
+                  </Text>
+                }
+                accessibilityLabel={user?.name ?? 'Profile photo'}
+              />
             </View>
           </View>
 

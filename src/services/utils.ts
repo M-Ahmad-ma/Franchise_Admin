@@ -104,3 +104,13 @@ export function resolveAssetPath(path: string, origin: string): string {
   }
   return `${origin.replace(/\/+$/, '')}/${trimmed.replace(/^\/+/, '')}`;
 }
+
+/** Basename of an uploaded asset path or URL, for display beside a preview. */
+export function fileNameFromUrl(value: string): string {
+  const trimmed = (value ?? '').trim();
+  if (!trimmed) {
+    return '';
+  }
+  const withoutQuery = trimmed.split('?')[0].split('#')[0];
+  return withoutQuery.split('/').filter(Boolean).pop() ?? trimmed;
+}

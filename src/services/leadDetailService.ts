@@ -89,12 +89,13 @@ function normalizeImage(row: Record<string, unknown>): LeadImage {
     'path',
     'image',
   ]);
+  const explicitUrl = pickString(row, ['img_url']);
 
   return {
     id: pickString(row, ['img_id', 'image_id', 'id', 'media_id']),
     title: pickString(row, ['title', 'caption', 'name']),
     path,
-    url: resolveAssetPath(path, API_BASE_URL),
+    url: resolveAssetPath(explicitUrl || path, API_BASE_URL),
     created: pickString(row, ['created', 'date_created', 'created_at']),
   };
 }

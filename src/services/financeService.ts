@@ -50,7 +50,7 @@ export const deleteInvoice = (id: string, reason: string) =>
 const RECEIPT_SPEC: RowSpec = {
   idKeys: ['id', 'receipt_id'],
   titleKeys: ['received_from', 'bill_to'],
-  subtitleKeys: ['receipt_number', 'amount', 'payment_date'],
+  subtitleKeys: ['receipt_number', 'amount', 'created_at', 'cheque_date'],
   excludeKeys: ['categories'],
 };
 

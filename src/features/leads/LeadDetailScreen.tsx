@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Linking,
   Modal,
   Text,
@@ -26,6 +25,7 @@ import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { AlertBanner } from '../../shared/components/AlertBanner';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import { FollowUpSheet } from '../followUps/FollowUpSheet';
 import { MeetingSheet } from '../meetings/MeetingSheet';
 import { LEAD_INFO_OPTIONS } from '../../services/options';
@@ -757,15 +757,15 @@ export function LeadDetailScreen() {
           <View className="flex-row flex-wrap gap-3">
             {detail.images.map(image => (
               <View key={image.id} style={{ width: '47.5%' }}>
-                <Image
-                  source={{ uri: image.url }}
+                <SkeletonImage
+                  uri={image.url}
                   style={{
                     width: '100%',
                     height: 104,
                     borderRadius: 12,
-                    backgroundColor: '#EEF0FF',
                   }}
                   resizeMode="cover"
+                  accessibilityLabel={image.title || 'Lead image'}
                 />
                 <Text
                   className="font-lato-bold text-xs text-neutral-900 mt-1.5"
@@ -1175,8 +1175,8 @@ function LeadImageSheet({
 
           {file ? (
             <View className="flex-row items-center gap-3 mb-4">
-              <Image
-                source={{ uri: file.uri }}
+              <SkeletonImage
+                uri={file.uri}
                 style={{ width: 64, height: 64, borderRadius: 12 }}
               />
               <View className="flex-1">

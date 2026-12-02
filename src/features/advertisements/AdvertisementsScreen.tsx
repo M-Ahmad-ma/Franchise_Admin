@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Linking,
   Modal,
   ScrollView,
@@ -24,6 +23,7 @@ import { AlertBanner } from '../../shared/components/AlertBanner';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import { DetailRow, DetailSection } from '../../shared/components/RecordDetails';
 import { TextField } from '../../shared/components/TextField';
 import {
@@ -31,7 +31,12 @@ import {
   type ModuleRow,
 } from '../../services/moduleService';
 import { describeApiError } from '../../services/httpClient';
-import { IMAGE_BASE, pickString } from '../../services/utils';
+import {
+  fileNameFromUrl,
+  IMAGE_BASE,
+  pickString,
+  resolveAssetPath,
+} from '../../services/utils';
 
 interface AdvertRecord {
   id: string;
@@ -63,7 +68,7 @@ function normalizeAdvert(row: ModuleRow): AdvertRecord {
     time: pickString(raw, ['a_time', 'time']),
     updatedDate: pickString(raw, ['a_updateddate', 'updated_at']),
     updatedTime: pickString(raw, ['a_updatetime', 'updated_time']),
-    image: pickString(raw, ['a_img', 'image', 'img']),
+    image: pickString(raw, ['a_img_url', 'a_img', 'image', 'img']),
     slug: pickString(raw, ['a_slug', 'slug']),
     large: pickString(raw, ['a_large']),
     small: pickString(raw, ['a_small']),
@@ -218,7 +223,7 @@ export function AdvertisementsScreen() {
                 accessibilityLabel={`Open ${advert.title}`}>
                 <View className="flex-row items-start gap-3">
                   <View>
-                    <Image source={{ uri: `${IMAGE_BASE}/${advert.image}` }} className='w-12 h-12' />
+                    <SkeletonImage uri={resolveAssetPath(advert.image, IMAGE_BASE)} style={{ width: 48, height: 48, borderRadius: 12 }} accessibilityLabel={advert.title} />
                   </View>
 
 
@@ -293,7 +298,7 @@ export function AdvertisementsScreen() {
               <View className="flex-row items-center justify-between gap-3 mb-4">
                 <View className="flex-row items-center gap-3 flex-1">
                   <View className="w-12 h-12 rounded-xl bg-primary-200 items-center justify-center">
-                    <Image source={{ uri: `${IMAGE_BASE}/${selected.image}` }} className='w-full h-full' />
+                    <SkeletonImage uri={resolveAssetPath(selected.image, IMAGE_BASE)} style={{ width: '100%', height: '100%' }} accessibilityLabel={selected.title} />
                   </View>
                   <View className="flex-1">
                     <Text className="font-lato-black text-lg text-neutral-900">
@@ -316,7 +321,7 @@ export function AdvertisementsScreen() {
               <ScrollView showsVerticalScrollIndicator={false}>
                 {selected.image ? (
                   <View className="items-center mb-4">
-                    <Image source={{ uri: `${IMAGE_BASE}/${selected.image}` }} className='h-16 w-full' />
+                    <SkeletonImage uri={resolveAssetPath(selected.image, IMAGE_BASE)} style={{ width: '100%', height: 64, borderRadius: 12 }} accessibilityLabel={selected.title} />
                     {/* <AdvertImage */}
                     {/*   image={selected.image} */}
                     {/*   title={selected.title} */}
@@ -359,7 +364,11 @@ export function AdvertisementsScreen() {
                   <DetailRow
                     icon={<ImageIcon size={15} color="#5279AC" />}
                     label="Image"
-                    value={selected.image || '—'}
+                    value={
+                      selected.image
+                        ? fileNameFromUrl(selected.image)
+                        : '—'
+                    }
                   />
                   {selected.updatedDate || selected.updatedTime ? (
                     <DetailRow

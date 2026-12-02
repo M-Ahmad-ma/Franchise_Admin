@@ -2,7 +2,6 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Linking,
   Modal,
   ScrollView,
@@ -30,6 +29,7 @@ import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { AlertBanner } from '../../shared/components/AlertBanner';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import { MediaViewer } from '../../shared/components/MediaViewer';
 import { SelectField } from '../../shared/components/SelectField';
 import { TextField } from '../../shared/components/TextField';
@@ -48,7 +48,7 @@ import {
   type MediaOption,
   type PickedFile,
 } from '../../services/mediaService';
-import { ApiError } from '../../services/httpClient';
+import { ApiError, getSessionHeaders } from '../../services/httpClient';
 import { useAuth } from '../../navigation/AuthContext';
 import { P } from '../../services/permissions';
 import type { Option } from '../../services/utils';
@@ -483,10 +483,12 @@ function MediaTile({
         accessibilityRole="button"
         accessibilityLabel={`Open ${file.fileName || file.optionName}`}>
         {file.kind === 'image' ? (
-          <Image
-            source={{ uri: file.url }}
+          <SkeletonImage
+            uri={file.url}
             style={{ width: '100%', height: '100%' }}
             resizeMode="cover"
+            headers={getSessionHeaders()}
+            accessibilityLabel={file.fileName || file.optionName}
           />
         ) : Icon ? (
           <Icon size={26} color="#3F465C" />

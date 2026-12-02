@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChevronRight, LogOut } from 'lucide-react-native';
 import { useDrawer } from '../shared/components/AppDrawer';
+import { SkeletonImage } from '../shared/components/SkeletonImage';
 import { useAuth } from '../navigation/AuthContext';
 import {
   ALL_SIDEBAR_ENTRIES,
@@ -164,7 +165,25 @@ export function DrawerContent({ active, onSignOut }: Props) {
                 borderWidth: 1,
                 borderColor: 'rgba(255,255,255,0.28)',
               }}>
-              <Image source={{ uri: user?.imageUrl ?? `${IMAGE_BASE}/${user?.image}` }} className='w-full h-full' />
+              <SkeletonImage
+                uri={user?.imageUrl ?? `${IMAGE_BASE}/${user?.image ?? ''}`}
+                style={{ width: '100%', height: '100%' }}
+                fallback={
+                  <Text
+                    className="font-lato-black text-white"
+                    style={{
+                      width: 48,
+                      height: 48,
+                      lineHeight: 48,
+                      textAlign: 'center',
+                      textAlignVertical: 'center',
+                      includeFontPadding: false,
+                    }}>
+                    {user?.name?.charAt(0).toUpperCase() ?? 'A'}
+                  </Text>
+                }
+                accessibilityLabel={user?.name ?? 'Profile photo'}
+              />
             </View>
 
             <View className="flex-1">

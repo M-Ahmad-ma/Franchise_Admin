@@ -140,16 +140,21 @@ function normalizeMediaFile(
   row: Record<string, unknown>,
 ): CompanyMediaFile {
   const filePath = pickString(row, ['file_path', 'path', 'url']);
+  const explicitUrl = pickString(row, ['file_url']);
   const optionName = pickString(row, ['option_name', 'media_option']);
+  const fileName =
+    pickString(row, ['file_name', 'name']) ||
+    filePath.split('/').filter(Boolean).pop() ||
+    '';
 
   return {
     mediaId: pickString(row, ['media_id', 'id']),
     companyId: pickString(row, ['company_id', 'co_id']),
     optionId: pickString(row, ['option_id']),
     optionName,
-    fileName: pickString(row, ['file_name', 'name']),
+    fileName,
     filePath,
-    url: resolveAssetPath(filePath, API_BASE_URL),
+    url: resolveAssetPath(explicitUrl || filePath, API_BASE_URL),
     isLocation: /^https?:\/\//i.test(filePath),
     kind: mediaKind(filePath, optionName),
     created: pickString(row, ['created', 'date_created', 'created_at']),

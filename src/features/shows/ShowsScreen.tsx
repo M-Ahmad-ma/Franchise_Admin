@@ -42,17 +42,29 @@ interface ShowRecord {
 
 function normalizeShow(row: ModuleRow): ShowRecord {
   const raw = row.raw;
+  const first = pickString(raw, ['e_firstname', 'firstname']);
+  const last = pickString(raw, ['e_lastname', 'lastname']);
+  const person =
+    [first, last].filter(Boolean).join(' ') ||
+    pickString(raw, ['emp_name', 'name']);
+
+  const rawCity = pickString(raw, ['show_city', 'city_name', 'city']);
+  const city = /please select/i.test(rawCity) ? '' : rawCity;
+
   return {
     id: row.id || pickString(raw, ['show_id', 's_id', 'id']),
-    title:
-      pickString(raw, ['title', 'show_name', 'name', 'brand_name']) ||
-      row.title,
+    title: person || row.title,
     venue: pickString(raw, ['venue', 'show_venue', 'location']),
-    city: pickString(raw, ['city_name', 'city']),
-    date: pickString(raw, ['date', 'show_date', 'start_date']),
+    city,
+    date: pickString(raw, ['show_date', 'date', 'start_date']),
     time: pickString(raw, ['time', 'show_time', 'start_time']),
-    description: pickString(raw, ['description', 'show_description', 'desc']),
-    status: pickString(raw, ['status', 'show_status']),
+    description: pickString(raw, [
+      'show_comment',
+      'description',
+      'show_description',
+      'desc',
+    ]),
+    status: pickString(raw, ['show_status', 'status']),
     raw,
   };
 }

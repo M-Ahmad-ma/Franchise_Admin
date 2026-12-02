@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Modal,
   ScrollView,
   Text,
@@ -23,6 +22,7 @@ import { AlertBanner } from '../../shared/components/AlertBanner';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import { DetailRow, DetailSection } from '../../shared/components/RecordDetails';
 import { TextField } from '../../shared/components/TextField';
 import {
@@ -30,7 +30,12 @@ import {
   type ModuleRow,
 } from '../../services/moduleService';
 import { describeApiError } from '../../services/httpClient';
-import { IMAGE_BASE, pickString } from '../../services/utils';
+import {
+  fileNameFromUrl,
+  IMAGE_BASE,
+  pickString,
+  resolveAssetPath,
+} from '../../services/utils';
 
 interface FranchiseRecord {
   id: string;
@@ -69,7 +74,12 @@ function normalizeFranchise(row: ModuleRow): FranchiseRecord {
       'desc',
     ]),
     status: pickString(raw, ['f_status', 'status', 'franchise_status']),
-    logo: pickString(raw, ['f_brandLogo', 'logo', 'image']),
+    logo: pickString(raw, [
+      'f_brandLogo_url',
+      'f_brandLogo',
+      'logo',
+      'image',
+    ]),
     createdDate: pickString(raw, ['f_createDate', 'created', 'created_at']),
     createdTime: pickString(raw, ['f_createTime', 'created_time']),
     updatedDate: pickString(raw, ['f_updateDate', 'updated_at']),
@@ -209,7 +219,7 @@ export function FranchiseScreen() {
                 accessibilityLabel={`Open ${listing.name}`}>
                 <View className="flex-row items-start gap-3">
                   <View className="w-10 h-10 rounded-xl bg-primary-200 items-center justify-center">
-                    <Image source={{ uri: `${IMAGE_BASE}/${listing.logo}` }} className='w-full h-full' />
+                    <SkeletonImage uri={resolveAssetPath(listing.logo, IMAGE_BASE)} style={{ width: '100%', height: '100%' }} accessibilityLabel={listing.title} />
                   </View>
                   <View className="flex-1">
                     <Text className="font-lato-bold text-base text-neutral-900">
@@ -302,7 +312,7 @@ export function FranchiseScreen() {
                 <View className="flex-row items-center gap-3 flex-1">
                   <View className="w-12 h-12 rounded-xl bg-primary-200 items-center justify-center">
                     {selected.logo ? (
-                      <Image source={{ uri: `${IMAGE_BASE}/${selected.logo}` }} />
+                      <SkeletonImage uri={resolveAssetPath(selected.logo, IMAGE_BASE)} style={{ width: '100%', height: 120, borderRadius: 12 }} accessibilityLabel={selected.title} />
                     ) : (
                       <Store size={20} color="#5279AC" />
                     )
@@ -386,7 +396,7 @@ export function FranchiseScreen() {
                     <DetailRow
                       icon={<ImageIcon size={15} color="#5279AC" />}
                       label="Logo"
-                      value={selected.logo}
+                      value={fileNameFromUrl(selected.logo)}
                     />
                   ) : null}
                   {selected.slug ? (

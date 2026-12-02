@@ -10,6 +10,7 @@ import {
   fetchMeetingDetail,
   type Meeting,
 } from '../../services/meetingService';
+import { MEETING_TYPE_LABELS } from '../../services/leadsFilterService';
 import { describeApiError } from '../../services/httpClient';
 import type { RootStackParamList } from '../../navigation/types';
 
@@ -40,6 +41,9 @@ export function MeetingDetailScreen() {
   );
 
   const when = [meeting?.date, meeting?.time].filter(Boolean).join(' · ');
+  const meetingTypeLabel = meeting
+    ? MEETING_TYPE_LABELS[meeting.type.trim()] ?? meeting.type
+    : '';
 
   return (
     <DashboardLayout
@@ -72,9 +76,9 @@ export function MeetingDetailScreen() {
                 <Text className="font-lato-bold text-base text-neutral-900">
                   {when || 'No date'}
                 </Text>
-                {meeting.type ? (
+                {meetingTypeLabel ? (
                   <Text className="font-lato text-xs text-neutral-600 mt-0.5">
-                    {meeting.type}
+                    {meetingTypeLabel}
                   </Text>
                 ) : null}
               </View>

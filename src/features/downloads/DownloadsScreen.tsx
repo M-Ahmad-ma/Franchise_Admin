@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Modal,
   ScrollView,
   Text,
@@ -21,10 +20,16 @@ import { AlertBanner } from '../../shared/components/AlertBanner';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import { TextField } from '../../shared/components/TextField';
 import { fetchDownloads, type ModuleRow } from '../../services/moduleService';
 import { describeApiError } from '../../services/httpClient';
-import { IMAGE_BASE, pickString } from '../../services/utils';
+import {
+  fileNameFromUrl,
+  IMAGE_BASE,
+  pickString,
+  resolveAssetPath,
+} from '../../services/utils';
 
 /**
  * `GET /downloads` uses `d_*` columns rather than the generic title/category
@@ -55,7 +60,7 @@ function normalizeDownload(row: ModuleRow): DownloadRecord {
     date: pickString(raw, ['d_date_added', 'date_added', 'date']),
     time: pickString(raw, ['d_time_added', 'time_added', 'time']),
     file: pickString(raw, ['d_file', 'file_name', 'file']),
-    image: pickString(raw, ['d_img', 'image', 'img']),
+    image: pickString(raw, ['d_img_url', 'd_img', 'image', 'img']),
     raw,
   };
 }
@@ -178,7 +183,7 @@ export function DownloadsScreen() {
                 accessibilityLabel={`Open ${item.name}`}>
                 <View className="flex-row items-start gap-3">
                   <View className="w-10 h-10 rounded-xl bg-primary-200 items-center justify-center">
-                    <Image source={{ uri: `${IMAGE_BASE}/${item.image}` }} className='w-full h-full' />
+                    <SkeletonImage uri={resolveAssetPath(item.image, IMAGE_BASE)} style={{ width: '100%', height: '100%' }} accessibilityLabel={item.name} />
                   </View>
                   <View className="flex-1">
                     <Text className="font-lato-bold text-base text-neutral-900">
@@ -314,7 +319,11 @@ export function DownloadsScreen() {
                   <DetailRow
                     icon={<ImageIcon size={15} color="#5279AC" />}
                     label="Image"
-                    value={selected.image || '—'}
+                    value={
+                      selected.image
+                        ? fileNameFromUrl(selected.image)
+                        : '—'
+                    }
                   />
                 </View>
               </ScrollView>

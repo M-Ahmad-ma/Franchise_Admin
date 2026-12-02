@@ -26,6 +26,7 @@ import { AlertBanner } from '../../shared/components/AlertBanner';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import { SelectField } from '../../shared/components/SelectField';
 import { TextField } from '../../shared/components/TextField';
 import { useAuth } from '../../navigation/AuthContext';
@@ -39,7 +40,7 @@ import {
   type ModuleRow,
 } from '../../services/moduleService';
 import { describeApiError } from '../../services/httpClient';
-import { pickString } from '../../services/utils';
+import { IMAGE_BASE, pickString, resolveAssetPath } from '../../services/utils';
 
 /**
  * Companies have two layers: the company record and one or more contact people
@@ -59,6 +60,7 @@ interface CompanyContact {
 interface CompanyRecord {
   id: string;
   name: string;
+  logo: string;
   status: string;
   websiteStatus: string;
   comment: string;
@@ -112,6 +114,12 @@ function normalizeCompany(row: ModuleRow): CompanyRecord {
         .map(normalizeContact)
     : [];
 
+  // The admin API returns the primary contact as a `contact` object.
+  const fromContact =
+    raw.contact && typeof raw.contact === 'object' && !Array.isArray(raw.contact)
+      ? [normalizeContact(raw.contact as Record<string, unknown>)]
+      : [];
+
   // Some responses only expose the denormalised primary contact fields.
   const primaryFromCompany: CompanyContact = {
     id: '',
@@ -122,7 +130,12 @@ function normalizeCompany(row: ModuleRow): CompanyRecord {
     date: '',
   };
 
-  const contacts = fromArray.length > 0 ? fromArray : [primaryFromCompany];
+  const contacts =
+    fromArray.length > 0
+      ? fromArray
+      : fromContact.length > 0
+        ? fromContact
+        : [primaryFromCompany];
   const populatedContacts = contacts.filter(
     contact =>
       contact.name ||
@@ -134,6 +147,7 @@ function normalizeCompany(row: ModuleRow): CompanyRecord {
   return {
     id: row.id || pickString(raw, ['co_id', 'company_id', 'id']),
     name: pickString(raw, ['co_name', 'company_name', 'name']) || row.title,
+    logo: pickString(raw, ['logo_url', 'logo', 'company_poster_url']),
     status: pickString(raw, ['co_status', 'status']),
     websiteStatus: pickString(raw, ['co_website_status', 'website_status']),
     comment: pickString(raw, ['e_comment', 'comment']),
@@ -429,11 +443,33 @@ export function CompaniesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Open ${company.name}`}>
                 <View className="flex-row items-center gap-3">
-                  <View className="w-11 h-11 rounded-xl bg-primary-200 items-center justify-center">
-                    <Text className="font-lato-black text-sm text-primary-800">
-                      {initialsFor(company.name)}
-                    </Text>
-                  </View>
+                  {company.logo ? (
+                    <SkeletonImage
+                      uri={resolveAssetPath(company.logo, IMAGE_BASE)}
+                      style={{ width: 44, height: 44, borderRadius: 12 }}
+                      fallback={
+                        <Text
+                          className="font-lato-black text-sm text-primary-800"
+                          style={{
+                            width: 44,
+                            height: 44,
+                            lineHeight: 44,
+                            textAlign: 'center',
+                            textAlignVertical: 'center',
+                            includeFontPadding: false,
+                          }}>
+                          {initialsFor(company.name)}
+                        </Text>
+                      }
+                      accessibilityLabel={company.name}
+                    />
+                  ) : (
+                    <View className="w-11 h-11 rounded-xl bg-primary-200 items-center justify-center">
+                      <Text className="font-lato-black text-sm text-primary-800">
+                        {initialsFor(company.name)}
+                      </Text>
+                    </View>
+                  )}
                   <View className="flex-1">
                     <Text className="font-lato-bold text-base text-neutral-900">
                       {company.name}
@@ -519,11 +555,33 @@ export function CompaniesScreen() {
             <View className="bg-white rounded-t-3xl max-h-[88%] px-5 pt-5 pb-6">
               <View className="flex-row items-center justify-between gap-3 mb-4">
                 <View className="flex-row items-center gap-3 flex-1">
-                  <View className="w-12 h-12 rounded-xl bg-primary-200 items-center justify-center">
-                    <Text className="font-lato-black text-base text-primary-800">
-                      {initialsFor(selected.name)}
-                    </Text>
-                  </View>
+                  {selected.logo ? (
+                    <SkeletonImage
+                      uri={resolveAssetPath(selected.logo, IMAGE_BASE)}
+                      style={{ width: 48, height: 48, borderRadius: 12 }}
+                      fallback={
+                        <Text
+                          className="font-lato-black text-base text-primary-800"
+                          style={{
+                            width: 48,
+                            height: 48,
+                            lineHeight: 48,
+                            textAlign: 'center',
+                            textAlignVertical: 'center',
+                            includeFontPadding: false,
+                          }}>
+                          {initialsFor(selected.name)}
+                        </Text>
+                      }
+                      accessibilityLabel={selected.name}
+                    />
+                  ) : (
+                    <View className="w-12 h-12 rounded-xl bg-primary-200 items-center justify-center">
+                      <Text className="font-lato-black text-base text-primary-800">
+                        {initialsFor(selected.name)}
+                      </Text>
+                    </View>
+                  )}
                   <View className="flex-1">
                     <Text className="font-lato-black text-lg text-neutral-900">
                       {selected.name}
@@ -618,7 +676,7 @@ export function CompaniesScreen() {
                     icon={<MapPin size={15} color="#5279AC" />}
                     label="City"
                     value={
-                      pickString(selected.raw, ['city_name', 'city']) || '—'
+                      pickString(selected.raw, ['co_city', 'city_name', 'city']) || '—'
                     }
                   />
                   <DetailRow

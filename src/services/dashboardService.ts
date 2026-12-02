@@ -24,26 +24,26 @@ export async function fetchDashboard(): Promise<DashboardStats> {
   }
 
   const data = await get<Record<string, unknown>>('dashboard');
-  const nested = data?.stats ?? data?.counts;
-  const stats = (
-    nested && typeof nested === 'object' ? nested : data
+  const counts = (
+    data?.counts && typeof data.counts === 'object' ? data.counts : data
   ) as Record<string, unknown>;
+  const leads =
+    data?.leads && typeof data.leads === 'object'
+      ? (data.leads as Record<string, unknown>)
+      : null;
+  const leadTotal = leads ? pickNumber(leads, ['total'], -1) : -1;
 
   return {
-    tasks: pickNumber(stats, ['tasks', 'task', 'open_tasks']),
-    meetings: pickNumber(stats, [
-      'meetings',
-      'meeting',
-      'upcoming_meetings',
-    ]),
-    requests: pickNumber(stats, [
-      'leads',
-      'requests',
-      'request',
-      'total_leads',
-    ]),
-    companies: pickNumber(stats, ['companies', 'company']),
-    properties: pickNumber(stats, ['properties', 'property']),
+    tasks: pickNumber(counts, ['open_tasks', 'tasks', 'task']),
+    meetings: pickNumber(counts, ['meetings', 'meeting']),
+    // The dashboard keeps the lead total under `data.leads.total`, not in
+    // `counts`; fall back to a counts key only if that block is missing.
+    requests:
+      leadTotal >= 0
+        ? leadTotal
+        : pickNumber(counts, ['leads', 'requests', 'request']),
+    companies: pickNumber(counts, ['companies', 'company']),
+    properties: pickNumber(counts, ['properties', 'property']),
   };
 }
 

@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Modal,
   ScrollView,
   Text,
@@ -15,6 +14,7 @@ import { AlertBanner } from '../../shared/components/AlertBanner';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import { DateField } from '../../shared/components/DateField';
 import { DetailRow, DetailSection } from '../../shared/components/RecordDetails';
 import { TextField } from '../../shared/components/TextField';
@@ -24,7 +24,13 @@ import {
   type ModuleRow,
 } from '../../services/moduleService';
 import { describeApiError } from '../../services/httpClient';
-import { IMAGE_BASE, pickString, toApiDate } from '../../services/utils';
+import {
+  fileNameFromUrl,
+  IMAGE_BASE,
+  pickString,
+  resolveAssetPath,
+  toApiDate,
+} from '../../services/utils';
 
 interface EventRecord {
   id: string;
@@ -49,7 +55,7 @@ function normalizeEvent(row: ModuleRow): EventRecord {
     id: row.id || pickString(raw, ['e_id', 'event_id', 'id']),
     title:
       pickString(raw, ['e_name', 'title', 'event_title', 'name']) || row.title,
-    image: pickString(raw, ['e_image', 'image', 'event_image']),
+    image: pickString(raw, ['e_image_url', 'e_image', 'image', 'event_image']),
     about: pickString(raw, ['e_about', 'description', 'event_description']),
     address: pickString(raw, [
       'e_address',
@@ -260,7 +266,7 @@ export function EventsScreen() {
                 accessibilityLabel={`Open ${event.title}`}>
                 <View className="flex-row items-start gap-3">
                   <View>
-                    <Image source={{ uri: `${IMAGE_BASE}/${event.image}` }} className='w-12 h-12 rounded-2xl' />
+                    <SkeletonImage uri={resolveAssetPath(event.image, IMAGE_BASE)} style={{ width: 48, height: 48, borderRadius: 16 }} accessibilityLabel={event.title} />
                   </View>
                   {/* <EventImage */}
                   {/*   image={event.image} */}
@@ -346,7 +352,7 @@ export function EventsScreen() {
               <ScrollView showsVerticalScrollIndicator={false}>
                 {selected.image ? (
                   <View className="items-center mb-4">
-                    <Image source={{ uri: `${IMAGE_BASE}/${selected.image}` }} className='w-full h-28' />
+                    <SkeletonImage uri={resolveAssetPath(selected.image, IMAGE_BASE)} style={{ width: '100%', height: 112, borderRadius: 12 }} accessibilityLabel={selected.title} />
                   </View>
                 ) : null}
 
@@ -405,7 +411,7 @@ export function EventsScreen() {
                   </Text>
                   {selected.image ? (
                     <Text className="font-lato text-xs text-neutral-600 mt-1">
-                      Image: {selected.image}
+                      Image: {fileNameFromUrl(selected.image)}
                     </Text>
                   ) : null}
                 </View>

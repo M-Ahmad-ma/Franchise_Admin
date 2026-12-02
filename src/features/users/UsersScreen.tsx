@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Modal,
   ScrollView,
   Text,
@@ -25,6 +24,7 @@ import { AlertBanner } from '../../shared/components/AlertBanner';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import { TextField } from '../../shared/components/TextField';
 import { useAuth } from '../../navigation/AuthContext';
 import { P } from '../../services/permissions';
@@ -62,7 +62,6 @@ interface UserRecord {
   latestNote: string;
   noteBy: string;
   noteDate: string;
-  permissionCount: number;
 }
 
 function normalizeUser(row: ModuleRow): UserRecord {
@@ -73,12 +72,6 @@ function normalizeUser(row: ModuleRow): UserRecord {
     [firstName, lastName].filter(Boolean).join(' ').trim() ||
     row.title ||
     'Unnamed user';
-
-  const permissionCount = Object.entries(raw).filter(
-    ([key, value]) =>
-      (key.startsWith('a_') || key === 'company_edit' || key === 'user_edit') &&
-      String(value) === '1',
-  ).length;
 
   return {
     id: row.id || pickString(raw, ['u_id', 'user_id', 'id']),
@@ -95,11 +88,10 @@ function normalizeUser(row: ModuleRow): UserRecord {
     joinedDate: pickString(raw, ['u_date', 'date']),
     joinedTime: pickString(raw, ['u_time', 'time']),
     bio: pickString(raw, ['u_bio', 'bio']),
-    image: pickString(raw, ['u_image', 'image']),
+    image: pickString(raw, ['u_image_url', 'u_image', 'image']),
     latestNote: pickString(raw, ['comment']),
     noteBy: pickString(raw, ['comment_by']),
     noteDate: pickString(raw, ['comment_date']),
-    permissionCount,
   };
 }
 
@@ -520,11 +512,6 @@ export function UsersScreen() {
                         .join(' · ') || '—'
                     }
                   />
-                  <DetailRow
-                    icon={<ShieldCheck size={15} color="#5279AC" />}
-                    label="Permissions"
-                    value={`${selected.permissionCount} enabled`}
-                  />
                 </DetailSection>
 
                 {selected.bio ? (
@@ -693,9 +680,9 @@ function userImageUrl(image: string): string {
 }
 
 /**
- * User avatars come from `u_image`; the API supplies only a filename, so it is
- * resolved against the shared user-image origin. A missing or broken image
- * falls back to initials rather than leaving an empty circle.
+ * User avatars come from `u_image_url` (absolute) or `u_image` (filename).
+ * Relative filenames are resolved against the shared user-image origin; an
+ * absolute URL is used as-is. A missing or broken image falls back to initials.
  */
 function UserAvatar({
   name,
@@ -706,35 +693,31 @@ function UserAvatar({
   image: string;
   size: number;
 }) {
-  const [failed, setFailed] = useState(false);
   const uri = userImageUrl(image);
-
-  useEffect(() => {
-    setFailed(false);
-  }, [image]);
-
-  const showImage = Boolean(uri) && !failed;
+  const fontSize = Math.max(12, Math.round(size * 0.3));
 
   return (
-    <View
-      className="bg-primary-200 items-center justify-center overflow-hidden"
-      style={{ width: size, height: size, borderRadius: size / 2 }}>
-      {showImage ? (
-        <Image
-          source={{ uri }}
-          style={{ width: size, height: size }}
-          resizeMode="cover"
-          onError={() => setFailed(true)}
-          accessibilityLabel={`${name} profile photo`}
-        />
-      ) : (
+    <SkeletonImage
+      uri={uri}
+      style={{ width: size, height: size, borderRadius: size / 2 }}
+      resizeMode="cover"
+      fallback={
         <Text
           className="font-lato-black text-primary-800"
-          style={{ fontSize: Math.max(12, Math.round(size * 0.3)) }}>
+          style={{
+            width: size,
+            height: size,
+            lineHeight: size,
+            textAlign: 'center',
+            textAlignVertical: 'center',
+            includeFontPadding: false,
+            fontSize,
+          }}>
           {initialsFor(name)}
         </Text>
-      )}
-    </View>
+      }
+      accessibilityLabel={`${name} profile photo`}
+    />
   );
 }
 

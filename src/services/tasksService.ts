@@ -61,13 +61,18 @@ export async function fetchTaskDetail(taskId: string): Promise<TaskDetail> {
   const data = await get<{
     task?: Record<string, unknown>;
     assignments?: Record<string, unknown>[];
+    assigned?: Record<string, unknown>[];
     assign?: Record<string, unknown>;
     comments?: Record<string, unknown>[];
     employee?: Record<string, unknown>[];
     employees?: Record<string, unknown>[];
   }>(`tasks/${encodeURIComponent(taskId)}`);
 
-  const assign = data?.assign ?? data?.assignments?.[0] ?? {};
+  const assign =
+    data?.assign ??
+    data?.assignments?.[0] ??
+    data?.assigned?.[0] ??
+    {};
   return {
     task: data?.task ?? {},
     assign: {
@@ -75,14 +80,19 @@ export async function fetchTaskDetail(taskId: string): Promise<TaskDetail> {
       // the task id here means the existing toggle stays enabled.
       assignId: pickString(assign, ['assign_id', 'id']) || taskId,
       empId: pickString(assign, ['emp_id', 'employee_id']),
-      empName: pickString(assign, ['emp_name', 'name', 'employee_name']),
+      empName:
+        pickString(assign, ['emp_name', 'name', 'employee_name']) ||
+        `${pickString(assign, ['u_firstname', 'firstname'])} ${pickString(
+          assign,
+          ['u_lastname', 'lastname'],
+        )}`.trim(),
     },
     comments: (data?.comments ?? []).map(row => ({
       id: pickString(row, ['comment_id', 'id']),
       comment: pickString(row, ['comment', 'text', 'description']),
       created: pickString(row, ['created', 'comment_date', 'date_created']),
     })),
-    employees: data?.employee ?? data?.employees ?? [],
+    employees: data?.employee ?? data?.employees ?? data?.assigned ?? [],
   };
 }
 

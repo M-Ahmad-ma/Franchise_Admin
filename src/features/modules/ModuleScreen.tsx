@@ -20,6 +20,7 @@ import { Card } from '../../shared/components/Card';
 import { DateField } from '../../shared/components/DateField';
 import { SelectField } from '../../shared/components/SelectField';
 import { TextField } from '../../shared/components/TextField';
+import { SkeletonImage } from '../../shared/components/SkeletonImage';
 import { useAuth } from '../../navigation/AuthContext';
 import { MODULE_CONFIGS, SHOWS_LOADER } from '../../navigation/modules';
 import type {
@@ -35,7 +36,13 @@ import {
   logScreenEvent,
   startTimer,
 } from '../../services/perfLogger';
-import { pickString, toApiDate, type Option } from '../../services/utils';
+import {
+  IMAGE_BASE,
+  pickString,
+  resolveAssetPath,
+  toApiDate,
+  type Option,
+} from '../../services/utils';
 
 /**
  * One screen implementation for the list/create/edit/delete modules that share
@@ -449,11 +456,33 @@ export function ModuleScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`Open ${row.title}`}>
                   <View className="flex-row items-start gap-3">
-                    <View className="w-10 h-10 rounded-xl bg-primary-200 items-center justify-center">
-                      <Text className="font-lato-black text-xs text-primary-800">
-                        {initialsFor(row.title)}
-                      </Text>
-                    </View>
+                    {row.image ? (
+                      <SkeletonImage
+                        uri={resolveAssetPath(row.image, IMAGE_BASE)}
+                        style={{ width: 40, height: 40, borderRadius: 12 }}
+                        fallback={
+                          <Text
+                            className="font-lato-black text-xs text-primary-800"
+                            style={{
+                              width: 40,
+                              height: 40,
+                              lineHeight: 40,
+                              textAlign: 'center',
+                              textAlignVertical: 'center',
+                              includeFontPadding: false,
+                            }}>
+                            {initialsFor(row.title)}
+                          </Text>
+                        }
+                        accessibilityLabel={row.title}
+                      />
+                    ) : (
+                      <View className="w-10 h-10 rounded-xl bg-primary-200 items-center justify-center">
+                        <Text className="font-lato-black text-xs text-primary-800">
+                          {initialsFor(row.title)}
+                        </Text>
+                      </View>
+                    )}
                     <View className="flex-1">
                       <Text className="font-lato-bold text-base text-neutral-900">
                         {row.title}
@@ -563,6 +592,18 @@ export function ModuleScreen() {
               </View>
 
               <ScrollView showsVerticalScrollIndicator={false}>
+                {selected?.image ? (
+                  <SkeletonImage
+                    uri={resolveAssetPath(selected.image, IMAGE_BASE)}
+                    style={{
+                      width: '100%',
+                      height: 180,
+                      borderRadius: 16,
+                      marginBottom: 12,
+                    }}
+                    accessibilityLabel={selected.title}
+                  />
+                ) : null}
                 {selectedSummary.length > 0 ? (
                   <View className="flex-row flex-wrap gap-2 mb-4">
                     {selectedSummary.map((detail, index) => (
